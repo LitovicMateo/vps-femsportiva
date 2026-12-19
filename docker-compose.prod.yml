@@ -90,6 +90,8 @@ services:
         NEXT_PUBLIC_GSC_VERIFICATION: ${NEXT_PUBLIC_GSC_VERIFICATION:-}
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
         NEXT_PUBLIC_ADSENSE_CLIENT: ${NEXT_PUBLIC_ADSENSE_CLIENT:-}
+        # Release label for error reports; the Makefile sets it to the git sha.
+        GIT_SHA: ${GIT_SHA:-}
         NEXT_PUBLIC_WORDPRESS_URL: ${NEXT_PUBLIC_WORDPRESS_URL}
     environment:
       NODE_ENV: production
@@ -101,6 +103,11 @@ services:
       NEXT_PUBLIC_WORDPRESS_URL: ${NEXT_PUBLIC_WORDPRESS_URL}
       REVALIDATION_SECRET: ${REVALIDATION_SECRET}
       VIEWS_SECRET: ${VIEWS_SECRET}
+      # Project Hub error reporting (server + browser via /api/client-error).
+      # Read at runtime; leave HUB_INGEST_KEY empty to disable.
+      HUB_INGEST_URL: ${HUB_INGEST_URL:-https://project-hub-xi-smoky.vercel.app/api/ingest}
+      HUB_INGEST_KEY: ${HUB_INGEST_KEY:-}
+      APP_ENV: ${ENVIRONMENT:-}
     healthcheck:
       test:
         [

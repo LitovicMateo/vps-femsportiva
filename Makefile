@@ -59,7 +59,7 @@ staging:
 
 staging-build:
 	@echo "Building and starting staging environment..."
-	docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --build
+	GIT_SHA=$$(git rev-parse --short HEAD 2>/dev/null) docker compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --build
 
 # Production environment
 prod:
@@ -68,7 +68,7 @@ prod:
 
 prod-build:
 	@echo "Building and starting production environment..."
-	docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d --build
+	GIT_SHA=$$(git rev-parse --short HEAD 2>/dev/null) docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d --build
 
 # Logs (scope with ENV=dev|staging|prod, default dev)
 logs:

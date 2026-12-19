@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientError } from "@/lib/reportClientError";
 import Link from "next/link";
 import styles from "./not-found.module.css";
 
@@ -18,6 +19,7 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error("[app/error] Route error:", error);
+    reportClientError(error, "boundary");
   }, [error]);
 
   return (

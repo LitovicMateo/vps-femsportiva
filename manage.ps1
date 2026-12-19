@@ -61,6 +61,7 @@ switch ($Command.ToLower()) {
     }
     "staging-build" {
         Write-Host "Building and starting staging environment..." -ForegroundColor Green
+        $env:GIT_SHA = (git rev-parse --short HEAD 2>$null)
         docker-compose -f docker-compose.yml -f docker-compose.staging.yml --env-file .env.staging up -d --build
     }
     "prod" {
@@ -69,6 +70,7 @@ switch ($Command.ToLower()) {
     }
     "prod-build" {
         Write-Host "Building and starting production environment..." -ForegroundColor Green
+        $env:GIT_SHA = (git rev-parse --short HEAD 2>$null)
         docker-compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d --build
     }
     "logs" {
