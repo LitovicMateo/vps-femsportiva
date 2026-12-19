@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientError } from "@/lib/reportClientError";
 
 /**
  * Root error boundary — only fires when the root layout itself throws, so it
@@ -16,6 +17,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error("[app/global-error] Root error:", error);
+    reportClientError(error, "global-boundary");
   }, [error]);
 
   return (

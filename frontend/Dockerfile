@@ -31,6 +31,10 @@ FROM node:20-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
+# Git sha of the build, reported as the "release" of error events (lib/hub.ts).
+ARG GIT_SHA=""
+ENV APP_RELEASE=${GIT_SHA}
+
 # Copy the standalone server. Next's standalone output already bundles the
 # minimal runtime node_modules and its own package.json, so there is no second
 # `npm ci` here (the previous one re-installed the full dependency tree on top
