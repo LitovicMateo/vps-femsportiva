@@ -22,11 +22,20 @@ Frontend errors are sent to Project Hub
     page load. The relay allows 20 events/min per IP and 120/min in total.
   - Reporting runs only in production builds.
 
+- **WordPress PHP fatal errors** (`source: "wordpress"`): the mu-plugin
+  `data/hub-error-reporter.php` runs as a shutdown function. It still runs
+  after WordPress's own "critical error" page, because WordPress calls
+  `wp_die()` with `exit => false`. It sends file, line, error type, method and
+  PHP version, with `release` set to the WordPress version. The same error is
+  reported at most once a minute per container. The visitor's page is flushed
+  first, then the report is sent with a 2 s timeout. Warnings and notices are
+  not reported.
+
 The browser never talks to the hub directly. As a result the ingest key stays
 server-side, the prod CSP needs no new `connect-src` origin, and ad blockers
 don't drop the reports.
 
-## Env vars (runtime, `frontend` service)
+## Env vars (runtime, `frontend` and `wordpress` services)
 
 | Variable | Value |
 | --- | --- |
@@ -34,6 +43,8 @@ don't drop the reports.
 | `HUB_INGEST_URL` | Optional. Defaults to `https://project-hub-xi-smoky.vercel.app/api/ingest` in the compose files. |
 | `APP_ENV` | Set by compose from `ENVIRONMENT` (`production` / `staging`). |
 | `APP_RELEASE` | Git short sha, baked into the image by `make prod-build` / `make staging-build` (`GIT_SHA` build arg). |
+
+Both services read the same `HUB_INGEST_KEY` / `HUB_INGEST_URL` from the env file.
 
 None of these are `NEXT_PUBLIC_*`, so changing them needs only a container
 restart, not a rebuild. (The release sha does need a rebuild.)
@@ -46,7 +57,7 @@ restart, not a rebuild. (The release sha does need a rebuild.)
    HUB_INGEST_KEY=<key from the hub>
    ```
 
-2. Rebuild and restart the frontend from the repo root on the VPS:
+2. Rebuild and restart from the repo root on the VPS:
 
    ```bash
    git pull
@@ -54,7 +65,8 @@ restart, not a rebuild. (The release sha does need a rebuild.)
    ```
 
    (`make staging-build` for staging.) The rebuild picks up the new code and the
-   git sha. To change only the key later, `make prod` is enough.
+   git sha, and recreates the WordPress container with the new mu-plugin mount
+   and env vars. To change only the key later, `make prod` is enough.
 
 3. Check: `docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod exec frontend printenv HUB_INGEST_KEY`
    should print the key, and new errors should appear on the hub's project page.
