@@ -142,11 +142,8 @@ MYSQL_PASSWORD=user_password
 WORDPRESS_URL=http://localhost:8080
 WORDPRESS_TABLE_PREFIX=wp_
 
-# WordPress security keys
-# Generate at: https://api.wordpress.org/secret-key/1.1/salt/
-WORDPRESS_AUTH_KEY=...
-WORDPRESS_SECURE_AUTH_KEY=...
-# ... (8 keys total)
+# WordPress security keys/salts: not set via env. The WordPress image
+# generates them into wp-config.php on first start.
 
 # Frontend API endpoint
 NEXT_PUBLIC_WORDPRESS_API_URL=http://wordpress/wp-json
